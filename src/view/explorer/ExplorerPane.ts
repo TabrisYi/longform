@@ -23,6 +23,8 @@ import NewDraftModal from "src/view/project-lifecycle/new-draft-modal";
 import { UndoManager } from "../undo/undo-manager";
 import { ignoreScene } from "./scene-menu-items";
 import { appContext } from "../utils";
+import { moveSceneSubtree } from "src/commands/subtree";
+import { t } from "src/i18n";
 
 export const VIEW_TYPE_LONGFORM_EXPLORER = "VIEW_TYPE_LONGFORM_EXPLORER";
 
@@ -215,6 +217,27 @@ export class ExplorerPane extends ItemView {
           item.setIcon("document");
           item.onClick(() => addRelativeScene("after", file));
         });
+        const sceneName = file.name.endsWith(".md")
+          ? file.name.slice(0, -3)
+          : file.name;
+        const activeDraft = get(selectedDraft) as MultipleSceneDraft | null;
+        if (
+          activeDraft &&
+          activeDraft.format === "scenes" &&
+          activeDraft.scenes.some((scene) => scene.title === sceneName)
+        ) {
+          menu.addSeparator();
+          menu.addItem((item) => {
+            item.setTitle(t("Move chapter up with its scenes"));
+            item.setIcon("arrow-up");
+            item.onClick(() => moveSceneSubtree(sceneName, -1));
+          });
+          menu.addItem((item) => {
+            item.setTitle(t("Move chapter down with its scenes"));
+            item.setIcon("arrow-down");
+            item.onClick(() => moveSceneSubtree(sceneName, 1));
+          });
+        }
         menu.addItem((item) => {
           item.setTitle("Ignore note in Longform");
           item.setIcon("minus-circle");
